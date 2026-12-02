@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>심플 포모도로 타이머</title>
+  <style>
+    :root {
+      --bg-color: #f3f5f7;
+      --card-bg: #ffffff;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --danger: #ef4444;
+      --text-main: #1e293b;
+      --text-sub: #64748b;
+    }
+
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .timer-card {
+      background: var(--card-bg);
+      padding: 40px 50px;
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+      text-align: center;
+      width: 320px;
+    }
+
+    .mode-buttons {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    .mode-btn {
+      background: #f1f5f9;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .mode-btn.active {
+      background: #dbeafe;
+      color: var(--primary);
+    }
+
+    .time-display {
+      font-size: 4.5rem;
+      font-weight: 800;
+      letter-spacing: -2px;
+      margin: 10px 0 30px 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    button.action-btn {
+      flex: 1;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    button.action-btn:active {
+      transform: scale(0.97);
+    }
+
+    #startBtn {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    #startBtn:hover {
+      background-color: var(--primary-hover);
+    }
+
+    #startBtn.running {
+      background-color: var(--danger);
+    }
+
+    #resetBtn {
+      background-color: #f1f5f9;
+      color: var(--text-main);
+    }
+
+    #resetBtn:hover {
+      background-color: #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+
+<div class="timer-card">
+  <div class="mode-buttons">
+    <button class="mode-btn active" onclick="setMode(25, this)">집중 (25분)</button>
+    <button class="mode-btn" onclick="setMode(5, this)">휴식 (5분)</button>
+  </div>
+
+  <div class="time-display" id="timeDisplay">25:00</div>
+
+  <div class="controls">
+    <button class="action-btn" id="startBtn" onclick="toggleTimer()">시작</button>
+    <button class="action-btn" id="resetBtn" onclick="resetTimer()">초기화</button>
+  </div>
+</div>
+
+<script>
+  let defaultMinutes = 25;
+  let timeLeft = defaultMinutes * 60;
+  let timerId = null;
+  let isRunning = false;
+
+  const timeDisplay = document.getElementById('timeDisplay');
+  const startBtn = document.getElementById('startBtn');
+
+  function updateDisplay() {
+    const mins = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+    const secs = String(timeLeft % 60).padStart(2, '0');
+    timeDisplay.textContent = `${mins}:${secs}`;
+    document.title = `${mins}:${secs} - 포모도로 타이머`;
+  }
+
+  function toggleTimer() {
+    if (isRunning) {
+      clearInterval(timerId);
+      isRunning = false;
+      startBtn.textContent = '시작';
+      startBtn.classList.remove('running');
+    } else {
+      isRunning = true;
+      startBtn.textContent = '일시정지';
+      startBtn.classList.add('running');
+      timerId = setInterval(() => {
+        if (timeLeft > 0) {
+          timeLeft--;
+          updateDisplay();
+        } else {
+          clearInterval(timerId);
+          isRunning = false;
+          startBtn.textContent = '시작';
+          startBtn.classList.remove('running');
+          alert('시간이 종료되었습니다!');
+        }
+      }, 1000);
+    }
+  }
+
+  function resetTimer() {
+    clearInterval(timerId);
+    isRunning = false;
+    timeLeft = defaultMinutes * 60;
+    startBtn.textContent = '시작';
+    startBtn.classList.remove('running');
+    updateDisplay();
+  }
+
+  function setMode(minutes, btnElement) {
+    document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+    btnElement.classList.add('active');
+    defaultMinutes = minutes;
+    resetTimer();
+  }
+</script>
+
+</body>
+</html>
